@@ -1,53 +1,57 @@
 <x-layout>
     <x-slot:title>Edit task</x-slot>
 
-    <h1 class="mb-4 text-2xl font-bold text-white">Edit task</h1>
+    <div class="mx-auto max-w-xl">
+    <a href="{{ route('tasks.index') }}" class="mb-8 inline-flex items-center gap-1.5 text-sm transition hover:opacity-70" style="color: var(--muted);">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5m7-7-7 7 7 7"></path>
+        </svg>
+        Back
+    </a>
 
-    <form id="standalone-edit-form" method="POST" action="{{ route('tasks.update', ['task' => $task]) }}" class="space-y-4 rounded-3xl border border-white/10 bg-slate-900/80 p-6 shadow-2xl shadow-black/20">
+    <div class="mt-6">
+        <h1 class="text-3xl font-medium tracking-tight">Edit task</h1>
+    </div>
+
+    <form id="standalone-edit-form" method="POST" action="{{ route('tasks.update', ['task' => $task]) }}" class="panel mt-6 max-w-xl space-y-5 p-6">
         @csrf
         @method('PUT')
 
         <div>
-            <label for="title" class="mb-1 block text-sm font-medium text-slate-200">Title</label>
+            <label for="title" class="mb-1.5 block text-sm font-medium">Title</label>
             <input id="title" name="title" type="text" value="{{ old('title', $task->title) }}"
-                   class="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/50 focus:ring-4 focus:ring-cyan-300/10">
+                   class="input" required maxlength="100">
             @error('title')
-                <p class="mt-1 text-sm text-rose-300">{{ $message }}</p>
+                <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
             @enderror
         </div>
 
         <div>
-            <label for="description" class="mb-1 block text-sm font-medium text-slate-200">Description</label>
-            <textarea id="description" name="description" rows="3"
-                      class="w-full rounded-xl border border-white/10 bg-slate-950 px-4 py-3 text-sm text-white outline-none focus:border-cyan-300/50 focus:ring-4 focus:ring-cyan-300/10">{{ old('description', $task->description) }}</textarea>
+            <label for="description" class="mb-1.5 block text-sm font-medium">Description <span class="font-normal" style="color: var(--faint);">· optional</span></label>
+            <textarea id="description" name="description" rows="4" maxlength="255"
+                      class="input">{{ old('description', $task->description) }}</textarea>
             @error('description')
-                <p class="mt-1 text-sm text-rose-300">{{ $message }}</p>
+                <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
             @enderror
         </div>
 
-        <div class="flex items-center gap-3">
-            <button type="submit"
-                    class="rounded-xl bg-gradient-to-r from-cyan-300 to-teal-300 px-5 py-2.5 text-sm font-bold text-slate-950 hover:brightness-105">Save changes</button>
-            <a href="{{ route('tasks.index') }}" class="text-sm text-slate-400 hover:text-slate-200">Cancel</a>
+        <div class="flex items-center gap-2 border-t pt-5" style="border-color: var(--border);">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="{{ route('tasks.index') }}" class="btn btn-ghost">Cancel</a>
         </div>
     </form>
+    </div>
 
     <dialog id="standalone-confirmation-dialog"
             aria-labelledby="standalone-confirmation-heading"
-            class="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl border border-white/10 bg-slate-900 p-0 text-slate-100 shadow-2xl shadow-black/50 backdrop:bg-slate-950/80 backdrop:backdrop-blur-sm">
+            class="w-[calc(100%-2rem)] max-w-md">
         <div class="p-6">
-            <h2 id="standalone-confirmation-heading" class="text-xl font-semibold text-white">Save these changes?</h2>
-            <p class="mt-2 text-sm leading-6 text-slate-400">Your task will be updated with the information above.</p>
+            <h2 id="standalone-confirmation-heading" class="text-lg font-medium">Save these changes?</h2>
+            <p class="mt-2 text-sm leading-6" style="color: var(--muted);">Your task will be updated with the information above.</p>
         </div>
-        <div class="flex flex-col-reverse gap-2 border-t border-white/10 bg-white/[0.02] px-6 py-4 sm:flex-row sm:justify-end">
-            <button id="cancel-standalone-save" type="button"
-                    class="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-white/5">
-                Keep editing
-            </button>
-            <button id="confirm-standalone-save" type="button"
-                    class="rounded-xl bg-gradient-to-r from-cyan-300 to-teal-300 px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:brightness-105">
-                Save changes
-            </button>
+        <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end" style="border-color: var(--border); background: var(--surface-2);">
+            <button id="cancel-standalone-save" type="button" class="btn btn-ghost">Keep editing</button>
+            <button id="confirm-standalone-save" type="button" class="btn btn-primary">Save changes</button>
         </div>
     </dialog>
 

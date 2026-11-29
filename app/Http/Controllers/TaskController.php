@@ -13,7 +13,16 @@ class TaskController extends Controller
     {
         $tasks = Task::latest()->paginate(5);
 
-        return view('tasks.index', ['tasks' => $tasks]);
+        $totalTasks = Task::count();
+        $doneTasks = Task::where('is_done', true)->count();
+        $upNext = Task::where('is_done', false)->oldest()->first();
+
+        return view('tasks.index', [
+            'tasks' => $tasks,
+            'totalTasks' => $totalTasks,
+            'doneTasks' => $doneTasks,
+            'upNext' => $upNext,
+        ]);
     }
 
     // Save a new task
