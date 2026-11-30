@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Task;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -11,7 +12,7 @@ class TaskController extends Controller
     // Show tasks, newest first, 5 per page
     public function index()
     {
-        $tasks = Task::latest()->paginate(5);
+        $tasks = Task::with('category')->latest()->paginate(5);
 
         $totalTasks = Task::count();
         $doneTasks = Task::where('is_done', true)->count();
@@ -19,6 +20,7 @@ class TaskController extends Controller
 
         return view('tasks.index', [
             'tasks' => $tasks,
+            'categories' => Category::orderBy('name')->get(),
             'totalTasks' => $totalTasks,
             'doneTasks' => $doneTasks,
             'upNext' => $upNext,
@@ -31,6 +33,7 @@ class TaskController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
+            'category_id' => 'nullable|integer|exists:categories,id',
         ]);
 
         Task::create($validated);
@@ -41,7 +44,10 @@ class TaskController extends Controller
     // Show the edit form. Laravel finds the Task from {task} in the URL
     public function edit(Task $task)
     {
-        return view('tasks.edit', ['task' => $task]);
+        return view('tasks.edit', [
+            'task' => $task,
+            'categories' => Category::orderBy('name')->get(),
+        ]);
     }
 
     public function show(Task $task): View
@@ -55,6 +61,7 @@ class TaskController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
+            'category_id' => 'nullable|integer|exists:categories,id',
         ]);
 
         $task->update($validated);

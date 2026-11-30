@@ -34,7 +34,7 @@
 
             <form method="POST" action="{{ route('tasks.store') }}" class="panel mb-8 p-4 sm:p-5">
                 @csrf
-                <div class="grid gap-3 sm:grid-cols-[1fr_1.2fr_auto]">
+                <div class="grid gap-3 sm:grid-cols-[1fr_1.2fr_1fr_auto]">
                     <div>
                         <label for="new-task-title" class="sr-only">Task title</label>
                         <input id="new-task-title" name="title" type="text" required maxlength="100"
@@ -53,6 +53,22 @@
                                class="input">
                         @if (old('_form') !== 'edit')
                             @error('description')
+                                <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
+                            @enderror
+                        @endif
+                    </div>
+                    <div>
+                        <label for="new-task-category" class="sr-only">Category</label>
+                        <select id="new-task-category" name="category_id" class="input">
+                            <option value="">No category</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" @selected(old('_form') !== 'edit' && old('category_id') == $category->id)>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @if (old('_form') !== 'edit')
+                            @error('category_id')
                                 <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
                             @enderror
                         @endif
@@ -86,6 +102,9 @@
                                     <span class="badge {{ $task->is_done ? 'badge-done' : 'badge-pending' }}">
                                         {{ $task->is_done ? 'Done' : 'Pending' }}
                                     </span>
+                                    <span class="ml-2 rounded bg-slate-700 px-2 py-0.5 text-xs text-sky-300">
+                                        {{ $task->category->name ?? 'No category' }}
+                                    </span>
                                 </div>
                                 @if ($task->description)
                                     <p class="mt-1 break-words text-sm leading-6" style="color: var(--muted);">{{ $task->description }}</p>
@@ -99,6 +118,7 @@
                                         data-task-id="{{ $task->id }}"
                                         data-task-title="{{ $task->title }}"
                                         data-task-description="{{ $task->description }}"
+                                        data-task-category-id="{{ $task->category_id }}"
                                         data-update-url="{{ route('tasks.update', ['task' => $task]) }}"
                                         class="btn-icon"
                                         aria-label="Edit task"
@@ -183,6 +203,7 @@
             data-reopen-task-id="{{ old('_form') === 'edit' ? old('_task_id') : '' }}"
             data-restore-title="{{ old('_form') === 'edit' ? old('title') : '' }}"
             data-restore-description="{{ old('_form') === 'edit' ? old('description') : '' }}"
+            data-restore-category="{{ old('_form') === 'edit' ? old('category_id') : '' }}"
             aria-labelledby="edit-task-heading"
             class="w-[calc(100%-2rem)] max-w-lg">
         <div class="border-b px-6 py-5" style="border-color: var(--border);">
@@ -216,6 +237,20 @@
                         @enderror
                     @endif
                 </div>
+                <div>
+                    <label for="edit-task-category" class="mb-1.5 block text-sm font-medium">Category</label>
+                    <select id="edit-task-category" name="category_id" class="input">
+                        <option value="">No category</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}">{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                    @if ($errors->any() && old('_form') === 'edit')
+                        @error('category_id')
+                            <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
+                        @enderror
+                    @endif
+                </div>
             </div>
             <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end" style="border-color: var(--border); background: var(--surface-2);">
                 <button type="button" data-close-dialog="edit-task-dialog" class="btn btn-ghost">Cancel</button>
@@ -242,6 +277,7 @@
         const editForm = document.getElementById('edit-task-form');
         const editTitle = document.getElementById('edit-task-title');
         const editDescription = document.getElementById('edit-task-description');
+        const editCategory = document.getElementById('edit-task-category');
         const confirmationDialog = document.getElementById('confirmation-dialog');
         const confirmationMessage = document.getElementById('confirmation-message');
         let pendingForm = null;
@@ -251,6 +287,7 @@
                 editForm.action = button.dataset.updateUrl;
                 editTitle.value = button.dataset.taskTitle;
                 editDescription.value = button.dataset.taskDescription;
+                editCategory.value = button.dataset.taskCategoryId || '';
                 document.getElementById('edit-task-id').value = button.dataset.taskId;
                 editDialog.showModal();
             });
@@ -295,6 +332,7 @@
                 editButton.click();
                 editTitle.value = editDialog.dataset.restoreTitle;
                 editDescription.value = editDialog.dataset.restoreDescription;
+                editCategory.value = editDialog.dataset.restoreCategory;
             }
         }
     </script>

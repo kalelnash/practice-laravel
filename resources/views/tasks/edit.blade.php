@@ -35,6 +35,22 @@
             @enderror
         </div>
 
+        <div>
+            <label for="category_id" class="mb-1.5 block text-sm font-medium">Category</label>
+            <select id="category_id" name="category_id" class="input">
+                <option value="" @selected(old('category_id', $task->category_id) === null)>No category</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}"
+                            @selected((string) old('category_id', $task->category_id) === (string) $category->id)>
+                        {{ $category->name }}
+                    </option>
+                @endforeach
+            </select>
+            @error('category_id')
+                <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
+            @enderror
+        </div>
+
         <div class="flex items-center gap-2 border-t pt-5" style="border-color: var(--border);">
             <button type="submit" class="btn btn-primary">Save changes</button>
             <a href="{{ route('tasks.index') }}" class="btn btn-ghost">Cancel</a>

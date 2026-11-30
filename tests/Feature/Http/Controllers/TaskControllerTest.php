@@ -2,13 +2,102 @@
 
 namespace Tests\Feature\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Task;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class TaskControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    public function test_task_can_be_created_with_a_selected_category(): void
+    {
+        $category = Category::create(['name' => 'School']);
+
+        $this->post(route('tasks.store'), [
+            'title' => 'Study math',
+            'description' => 'Prepare for the test.',
+            'category_id' => $category->id,
+        ])->assertRedirect(route('tasks.index'));
+
+        $this->assertDatabaseHas('tasks', [
+            'title' => 'Study math',
+            'category_id' => $category->id,
+        ]);
+    }
+
+    public function test_task_category_can_be_changed(): void
+    {
+        $oldCategory = Category::create(['name' => 'Home']);
+        $newCategory = Category::create(['name' => 'School']);
+        $task = Task::factory()->create(['category_id' => $oldCategory->id]);
+
+        $this->put(route('tasks.update', $task), [
+            'title' => $task->title,
+            'description' => $task->description,
+            'category_id' => $newCategory->id,
+        ])->assertRedirect(route('tasks.index'));
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'category_id' => $newCategory->id,
+        ]);
+    }
+
+    public function test_task_cannot_be_assigned_to_a_category_that_does_not_exist(): void
+    {
+        $this->from(route('tasks.index'))
+            ->post(route('tasks.store'), [
+                'title' => 'Invalid category task',
+                'category_id' => 999,
+            ])
+            ->assertRedirect(route('tasks.index'))
+            ->assertSessionHasErrors('category_id');
+
+        $this->assertDatabaseMissing('tasks', ['title' => 'Invalid category task']);
+    }
+
+    public function test_task_list_displays_category_or_fallback_without_per_task_queries(): void
+    {
+        $category = Category::create(['name' => 'School']);
+        Task::factory()->count(4)->create(['category_id' => $category->id]);
+        Task::factory()->create(['title' => 'Uncategorized task']);
+        $categoryQueries = [];
+
+        DB::listen(function (QueryExecuted $query) use (&$categoryQueries): void {
+            if (str_contains($query->sql, 'categories')) {
+                $categoryQueries[] = $query->sql;
+            }
+        });
+
+        $this->get(route('tasks.index'))
+            ->assertOk()
+            ->assertSeeText('School')
+            ->assertSeeText('No category')
+            ->assertSee('<select id="new-task-category" name="category_id"', false)
+            ->assertSee('<option value="'.$category->id.'"', false);
+
+        $this->assertCount(2, $categoryQueries);
+    }
+
+    public function test_category_relationships_work_and_deleting_category_clears_task_pointer(): void
+    {
+        $category = Category::create(['name' => 'Home']);
+        $task = Task::factory()->create(['category_id' => $category->id]);
+
+        $this->assertSame($category->id, $task->category->id);
+        $this->assertCount(1, $category->tasks);
+
+        $category->delete();
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'category_id' => null,
+        ]);
+    }
 
     public function test_existing_task_detail_page_displays_the_task(): void
     {
