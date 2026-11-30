@@ -90,11 +90,20 @@
                 <ul>
                     @forelse ($tasks as $task)
                         <li class="task-row group" style="{{ $task->is_done ? 'opacity: 0.55;' : '' }}">
-                            <span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition" style="{{ $task->is_done ? 'border-color: var(--success); background: var(--success-soft); color: var(--success);' : 'border-color: var(--border-strong); color: transparent;' }}">
-                                <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M2 6.5l2.5 2.5L10 3" />
-                                </svg>
-                            </span>
+                            <form method="POST" action="{{ route('tasks.toggle-completion', ['task' => $task]) }}" class="shrink-0">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="mt-0.5 grid size-5 place-items-center rounded-md border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                                        style="{{ $task->is_done ? 'border-color: var(--success); background: var(--success-soft); color: var(--success);' : 'border-color: var(--border-strong); color: transparent;' }}"
+                                        aria-label="{{ $task->is_done ? 'Mark task as pending' : 'Mark task as done' }}"
+                                        aria-pressed="{{ $task->is_done ? 'true' : 'false' }}"
+                                        title="{{ $task->is_done ? 'Mark as pending' : 'Mark as done' }}">
+                                    <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 6.5l2.5 2.5L10 3" />
+                                    </svg>
+                                </button>
+                            </form>
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">

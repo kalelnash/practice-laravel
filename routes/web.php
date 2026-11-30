@@ -23,5 +23,8 @@ Route::get('/tasks/{task}', [TaskController::class, 'show'])
 Route::put('/tasks/{task}', [TaskController::class, 'update'])
     ->name('tasks.update');
 
+Route::patch('/tasks/{task}/completion', [TaskController::class, 'toggleCompletion'])
+    ->name('tasks.toggle-completion');
+
 Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])
     ->name('tasks.destroy');

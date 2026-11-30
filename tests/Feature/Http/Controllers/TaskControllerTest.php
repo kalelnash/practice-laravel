@@ -143,7 +143,30 @@ class TaskControllerTest extends TestCase
             ->assertSee('<dialog id="edit-task-dialog"', false)
             ->assertSee('<dialog id="confirmation-dialog"', false)
             ->assertSee(route('tasks.update', $task), false)
+            ->assertSee(route('tasks.toggle-completion', $task), false)
+            ->assertSee('aria-label="Mark task as done"', false)
             ->assertDontSee('>View</a>', false);
+    }
+
+    public function test_task_can_be_marked_done_and_returned_to_pending(): void
+    {
+        $task = Task::factory()->create(['is_done' => false]);
+
+        $this->patch(route('tasks.toggle-completion', $task))
+            ->assertRedirect(route('tasks.index'));
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'is_done' => true,
+        ]);
+
+        $this->patch(route('tasks.toggle-completion', $task))
+            ->assertRedirect(route('tasks.index'));
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'is_done' => false,
+        ]);
     }
 
     public function test_task_changes_can_be_saved_from_the_edit_modal(): void

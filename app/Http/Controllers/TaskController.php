@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Task;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class TaskController extends Controller
@@ -67,6 +68,16 @@ class TaskController extends Controller
         $task->update($validated);
 
         return redirect()->route('tasks.index')->with('success', 'Task updated!');
+    }
+
+    public function toggleCompletion(Task $task): RedirectResponse
+    {
+        $task->is_done = ! $task->is_done;
+        $task->save();
+
+        $message = $task->is_done ? 'Task marked as done!' : 'Task marked as pending.';
+
+        return redirect()->route('tasks.index')->with('success', $message);
     }
 
     // Delete the task
