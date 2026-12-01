@@ -283,15 +283,29 @@
             <a href="{{ route('tasks.index') }}" class="brand text-lg font-semibold tracking-tight">
                 Daylight<span style="color: var(--accent);">.</span>
             </a>
-            <button type="button" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme" class="btn-icon" style="width: 2.25rem; height: 2.25rem;">
-                <svg data-theme-icon="light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                    <circle cx="8" cy="8" r="3" />
-                    <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1" />
-                </svg>
-                <svg data-theme-icon="dark" class="hidden" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M13.5 9.5A5.5 5.5 0 016.5 2.5a5.5 5.5 0 107 7z" />
-                </svg>
-            </button>
+            <div class="flex items-center gap-3">
+                <nav class="flex items-center gap-3 text-sm">
+                    @auth
+                        <span class="hidden sm:inline" style="color: var(--muted);">Hi, {{ auth()->user()->name }}</span>
+                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                            @csrf
+                            <button type="submit" class="btn btn-ghost">Logout</button>
+                        </form>
+                    @endauth
+                    @guest
+                        <a href="{{ route('login') }}" class="text-sm" style="color: var(--muted);">Login</a>
+                    @endguest
+                </nav>
+                <button type="button" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle theme" class="btn-icon" style="width: 2.25rem; height: 2.25rem;">
+                    <svg data-theme-icon="light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <circle cx="8" cy="8" r="3" />
+                        <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1" />
+                    </svg>
+                    <svg data-theme-icon="dark" class="hidden" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13.5 9.5A5.5 5.5 0 016.5 2.5a5.5 5.5 0 107 7z" />
+                    </svg>
+                </button>
+            </div>
         </div>
     </header>
 

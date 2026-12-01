@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Task;
+use App\Models\User;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_can_be_created_with_a_selected_category(): void
     {
+        $this->signIn();
         $category = Category::create(['name' => 'School']);
 
         $this->post(route('tasks.store'), [
@@ -31,6 +33,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_category_can_be_changed(): void
     {
+        $this->signIn();
         $oldCategory = Category::create(['name' => 'Home']);
         $newCategory = Category::create(['name' => 'School']);
         $task = Task::factory()->create(['category_id' => $oldCategory->id]);
@@ -49,6 +52,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_cannot_be_assigned_to_a_category_that_does_not_exist(): void
     {
+        $this->signIn();
         $this->from(route('tasks.index'))
             ->post(route('tasks.store'), [
                 'title' => 'Invalid category task',
@@ -62,6 +66,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_list_displays_category_or_fallback_without_per_task_queries(): void
     {
+        $this->signIn();
         $category = Category::create(['name' => 'School']);
         Task::factory()->count(4)->create(['category_id' => $category->id]);
         Task::factory()->create(['title' => 'Uncategorized task']);
@@ -101,6 +106,7 @@ class TaskControllerTest extends TestCase
 
     public function test_existing_task_detail_page_displays_the_task(): void
     {
+        $this->signIn();
         $task = Task::factory()->create([
             'title' => 'Finish project',
             'description' => 'Review the task detail page.',
@@ -116,6 +122,7 @@ class TaskControllerTest extends TestCase
 
     public function test_opening_deleted_task_redirects_to_list_with_notice(): void
     {
+        $this->signIn();
         $task = Task::factory()->create(['id' => 10]);
 
         $this->delete(route('tasks.destroy', $task))
@@ -134,7 +141,11 @@ class TaskControllerTest extends TestCase
 
     public function test_task_list_offers_edit_and_delete_modals_without_view_action(): void
     {
-        $task = Task::factory()->create(['title' => 'Prepare presentation']);
+        $this->signIn();
+        $task = Task::factory()->create([
+            'title' => 'Prepare presentation',
+            'is_done' => false,
+        ]);
 
         $this->get(route('tasks.index'))
             ->assertOk()
@@ -150,6 +161,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_can_be_marked_done_and_returned_to_pending(): void
     {
+        $this->signIn();
         $task = Task::factory()->create(['is_done' => false]);
 
         $this->patch(route('tasks.toggle-completion', $task))
@@ -171,6 +183,7 @@ class TaskControllerTest extends TestCase
 
     public function test_task_changes_can_be_saved_from_the_edit_modal(): void
     {
+        $this->signIn();
         $task = Task::factory()->create([
             'title' => 'Old title',
             'description' => 'Old description',
@@ -192,6 +205,7 @@ class TaskControllerTest extends TestCase
 
     public function test_standalone_edit_page_uses_a_modal_save_confirmation(): void
     {
+        $this->signIn();
         $task = Task::factory()->create();
 
         $this->get(route('tasks.edit', $task))
@@ -203,6 +217,7 @@ class TaskControllerTest extends TestCase
 
     public function test_invalid_edit_submission_reopens_modal_with_validation_error(): void
     {
+        $this->signIn();
         $task = Task::factory()->create();
 
         $this->from(route('tasks.index'))
@@ -216,5 +231,10 @@ class TaskControllerTest extends TestCase
             ->assertOk()
             ->assertSee('data-reopen-task-id="'.$task->id.'"', false)
             ->assertSeeText('The title field is required.');
+    }
+
+    private function signIn(): void
+    {
+        $this->actingAs(User::factory()->create());
     }
 }

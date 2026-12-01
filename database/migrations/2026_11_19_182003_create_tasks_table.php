@@ -14,9 +14,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->boolean('is_done')->default(false);
             $table->timestamps();
-            
-            $table->string('name')->nullable();
-            $table->integer('age')->nullable();
+
         });
     }
 
