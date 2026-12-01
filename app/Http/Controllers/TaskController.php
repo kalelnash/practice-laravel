@@ -5,31 +5,25 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Task;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-
 
 class TaskController extends Controller
 {
     // Show tasks, newest first, 5 per page
     public function index()
     {
+        $categories = Category::orderBy('name')->get();
+        // NEW: all categories, A to Z
+
         $tasks = auth()->user()->tasks()
             ->with('category')
             ->latest()
             ->paginate(5);
 
-        $totalTasks = Task::count();
-        $doneTasks = Task::where('is_done', true)->count();
-        $upNext = Task::where('is_done', false)->oldest()->first();
-
         return view('tasks.index', [
             'tasks' => $tasks,
-            'categories' => Category::orderBy('name')->get(),
-            'totalTasks' => $totalTasks,
-            'doneTasks' => $doneTasks,
-            'upNext' => $upNext,
+            'categories' => $categories,
         ]);
     }
 
@@ -79,16 +73,6 @@ class TaskController extends Controller
         return redirect()->route('tasks.index')->with('success', 'Task updated!');
     }
 
-    public function toggleCompletion(Task $task): RedirectResponse
-    {
-        $task->is_done = ! $task->is_done;
-        $task->save();
-
-        $message = $task->is_done ? 'Task marked as done!' : 'Task marked as pending.';
-
-        return redirect()->route('tasks.index')->with('success', $message);
-    }
-
     // Delete the task
     public function destroy(Task $task)
     {
@@ -97,5 +81,16 @@ class TaskController extends Controller
         $task->delete();
 
         return redirect()->route('tasks.index')->with('success', 'Task deleted!');
+    }
+
+    public function toggle(Task $task)
+    {
+        Gate::authorize('update', $task);
+
+        $task->update([
+            'is_done' => ! $task->is_done,
+        ]);
+
+        return back();
     }
 }

@@ -33,10 +33,10 @@ class TaskControllerTest extends TestCase
 
     public function test_task_category_can_be_changed(): void
     {
-        $this->signIn();
+        $user = $this->signIn();
         $oldCategory = Category::create(['name' => 'Home']);
         $newCategory = Category::create(['name' => 'School']);
-        $task = Task::factory()->create(['category_id' => $oldCategory->id]);
+        $task = Task::factory()->for($user)->create(['category_id' => $oldCategory->id]);
 
         $this->put(route('tasks.update', $task), [
             'title' => $task->title,
@@ -66,10 +66,10 @@ class TaskControllerTest extends TestCase
 
     public function test_task_list_displays_category_or_fallback_without_per_task_queries(): void
     {
-        $this->signIn();
+        $user = $this->signIn();
         $category = Category::create(['name' => 'School']);
-        Task::factory()->count(4)->create(['category_id' => $category->id]);
-        Task::factory()->create(['title' => 'Uncategorized task']);
+        Task::factory()->for($user)->count(4)->create(['category_id' => $category->id]);
+        Task::factory()->for($user)->create(['title' => 'Uncategorized task']);
         $categoryQueries = [];
 
         DB::listen(function (QueryExecuted $query) use (&$categoryQueries): void {
@@ -83,7 +83,10 @@ class TaskControllerTest extends TestCase
             ->assertSeeText('School')
             ->assertSeeText('No category')
             ->assertSee('<select id="new-task-category" name="category_id"', false)
-            ->assertSee('<option value="'.$category->id.'"', false);
+            ->assertSee('<option value="'.$category->id.'"', false)
+            ->assertDontSeeText('Progress')
+            ->assertDontSeeText('Up next')
+            ->assertDontSeeText('Latest added');
 
         $this->assertCount(2, $categoryQueries);
     }
@@ -106,8 +109,8 @@ class TaskControllerTest extends TestCase
 
     public function test_existing_task_detail_page_displays_the_task(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create([
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create([
             'title' => 'Finish project',
             'description' => 'Review the task detail page.',
             'is_done' => false,
@@ -122,8 +125,8 @@ class TaskControllerTest extends TestCase
 
     public function test_opening_deleted_task_redirects_to_list_with_notice(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create(['id' => 10]);
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create(['id' => 10]);
 
         $this->delete(route('tasks.destroy', $task))
             ->assertRedirect(route('tasks.index'));
@@ -141,11 +144,12 @@ class TaskControllerTest extends TestCase
 
     public function test_task_list_offers_edit_and_delete_modals_without_view_action(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create([
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create([
             'title' => 'Prepare presentation',
             'is_done' => false,
         ]);
+        Task::factory()->for($user)->create(['is_done' => true]);
 
         $this->get(route('tasks.index'))
             ->assertOk()
@@ -154,17 +158,19 @@ class TaskControllerTest extends TestCase
             ->assertSee('<dialog id="edit-task-dialog"', false)
             ->assertSee('<dialog id="confirmation-dialog"', false)
             ->assertSee(route('tasks.update', $task), false)
-            ->assertSee(route('tasks.toggle-completion', $task), false)
-            ->assertSee('aria-label="Mark task as done"', false)
+            ->assertSee(route('tasks.toggle', $task), false)
+            ->assertSeeText('Done')
+            ->assertSeeText('Undo')
             ->assertDontSee('>View</a>', false);
     }
 
     public function test_task_can_be_marked_done_and_returned_to_pending(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create(['is_done' => false]);
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create(['is_done' => false]);
 
-        $this->patch(route('tasks.toggle-completion', $task))
+        $this->from(route('tasks.index'))
+            ->patch(route('tasks.toggle-completion', $task))
             ->assertRedirect(route('tasks.index'));
 
         $this->assertDatabaseHas('tasks', [
@@ -172,8 +178,53 @@ class TaskControllerTest extends TestCase
             'is_done' => true,
         ]);
 
-        $this->patch(route('tasks.toggle-completion', $task))
+        $this->from(route('tasks.index'))
+            ->patch(route('tasks.toggle', $task))
             ->assertRedirect(route('tasks.index'));
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'is_done' => false,
+        ]);
+    }
+
+    public function test_task_toggle_returns_to_the_current_page(): void
+    {
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create(['is_done' => false]);
+        $tasksPage = route('tasks.index', ['page' => 2]);
+
+        $this->from($tasksPage)
+            ->patch(route('tasks.toggle', $task))
+            ->assertRedirect($tasksPage);
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'is_done' => true,
+        ]);
+    }
+
+    public function test_user_cannot_toggle_another_users_task(): void
+    {
+        $taskOwner = User::factory()->create();
+        $task = Task::factory()->for($taskOwner)->create(['is_done' => false]);
+
+        $this->actingAs(User::factory()->create())
+            ->patch(route('tasks.toggle', $task))
+            ->assertForbidden();
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'is_done' => false,
+        ]);
+    }
+
+    public function test_guest_is_redirected_to_login_when_toggling_a_task(): void
+    {
+        $task = Task::factory()->create(['is_done' => false]);
+
+        $this->patch(route('tasks.toggle', $task))
+            ->assertRedirect(route('login'));
 
         $this->assertDatabaseHas('tasks', [
             'id' => $task->id,
@@ -183,8 +234,8 @@ class TaskControllerTest extends TestCase
 
     public function test_task_changes_can_be_saved_from_the_edit_modal(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create([
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create([
             'title' => 'Old title',
             'description' => 'Old description',
         ]);
@@ -205,8 +256,8 @@ class TaskControllerTest extends TestCase
 
     public function test_standalone_edit_page_uses_a_modal_save_confirmation(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create();
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create();
 
         $this->get(route('tasks.edit', $task))
             ->assertOk()
@@ -215,10 +266,26 @@ class TaskControllerTest extends TestCase
             ->assertDontSee('onclick="return confirm', false);
     }
 
+    public function test_standalone_edit_page_selects_the_tasks_existing_category(): void
+    {
+        $user = $this->signIn();
+        $category = Category::create(['name' => 'School']);
+        $task = Task::factory()->for($user)->create([
+            'category_id' => $category->id,
+        ]);
+
+        $this->get(route('tasks.edit', $task))
+            ->assertOk()
+            ->assertSee('<select id="category_id" name="category_id"', false)
+            ->assertSeeText('School')
+            ->assertSee('value="'.$category->id.'"', false)
+            ->assertSee('selected', false);
+    }
+
     public function test_invalid_edit_submission_reopens_modal_with_validation_error(): void
     {
-        $this->signIn();
-        $task = Task::factory()->create();
+        $user = $this->signIn();
+        $task = Task::factory()->for($user)->create();
 
         $this->from(route('tasks.index'))
             ->followingRedirects()
@@ -233,8 +300,11 @@ class TaskControllerTest extends TestCase
             ->assertSeeText('The title field is required.');
     }
 
-    private function signIn(): void
+    private function signIn(): User
     {
-        $this->actingAs(User::factory()->create());
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        return $user;
     }
 }

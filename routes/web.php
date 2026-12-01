@@ -34,7 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/tasks/{task}', [TaskController::class, 'update'])
         ->name('tasks.update');
 
-    Route::patch('/tasks/{task}/completion', [TaskController::class, 'toggleCompletion'])
+    Route::patch('/tasks/{task}/completion', [TaskController::class, 'toggle'])
         ->name('tasks.toggle-completion');
 
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])

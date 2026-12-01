@@ -1,17 +1,9 @@
 <x-layout>
     <x-slot:title>Tasks</x-slot>
 
-    @php
-        $percentDone = $totalTasks > 0 ? (int) round(($doneTasks / $totalTasks) * 100) : 0;
-    @endphp
-
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <div>
+    <div class="mx-auto max-w-4xl">
             <div class="mb-8">
-                <h1 class="text-4xl font-medium">Today</h1>
-                <p class="mt-2 text-[15px]" style="color: var(--muted);">
-                    {{ $totalTasks }} {{ \Illuminate\Support\Str::plural('task', $totalTasks) }} on your list
-                </p>
+                <h1 class="text-4xl font-medium">Tasks</h1>
             </div>
 
             @if (session('success'))
@@ -90,21 +82,6 @@
                 <ul>
                     @forelse ($tasks as $task)
                         <li class="task-row group" style="{{ $task->is_done ? 'opacity: 0.55;' : '' }}">
-                            <form method="POST" action="{{ route('tasks.toggle-completion', ['task' => $task]) }}" class="shrink-0">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit"
-                                        class="mt-0.5 grid size-5 place-items-center rounded-md border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
-                                        style="{{ $task->is_done ? 'border-color: var(--success); background: var(--success-soft); color: var(--success);' : 'border-color: var(--border-strong); color: transparent;' }}"
-                                        aria-label="{{ $task->is_done ? 'Mark task as pending' : 'Mark task as done' }}"
-                                        aria-pressed="{{ $task->is_done ? 'true' : 'false' }}"
-                                        title="{{ $task->is_done ? 'Mark as pending' : 'Mark as done' }}">
-                                    <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M2 6.5l2.5 2.5L10 3" />
-                                    </svg>
-                                </button>
-                            </form>
-
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                                     <h3 class="break-words text-[15px] font-medium leading-snug {{ $task->is_done ? 'line-through' : '' }}" style="{{ $task->is_done ? 'color: var(--faint);' : '' }}">{{ $task->title }}</h3>
@@ -137,6 +114,13 @@
                                         <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
                                     </svg>
                                 </button>
+                                <form method="POST" action="{{ route('tasks.toggle', ['task' => $task]) }}" class="inline">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit" class="ml-3 text-sm text-emerald-400 hover:text-emerald-300">
+                                        {{ $task->is_done ? 'Undo' : 'Done' }}
+                                    </button>
+                                </form>
                                 <form method="POST" action="{{ route('tasks.destroy', ['task' => $task]) }}"
                                       data-confirmation
                                       data-confirmation-message="Delete “{{ $task->title }}”? This action cannot be undone.">
@@ -168,44 +152,6 @@
                     </div>
                 @endif
             </section>
-        </div>
-
-        <aside class="space-y-4 lg:sticky lg:top-20 lg:self-start">
-            <div class="panel p-5">
-                <p class="text-xs font-medium uppercase tracking-[0.14em]" style="color: var(--faint);">Progress</p>
-                <p class="mt-2 text-4xl font-medium" style="font-family: 'Fraunces', Georgia, serif;">
-                    {{ $doneTasks }}<span style="color: var(--faint); font-size: 1.25rem;">/{{ $totalTasks }}</span>
-                </p>
-                <div class="progress-track mt-3">
-                    <div class="progress-fill" style="width: {{ $percentDone }}%;"></div>
-                </div>
-                <p class="mt-2.5 text-xs" style="color: var(--muted);">
-                    {{ $percentDone }}% complete · {{ $totalTasks - $doneTasks }} remaining
-                </p>
-            </div>
-
-            <div class="panel p-5">
-                <p class="text-xs font-medium uppercase tracking-[0.14em]" style="color: var(--faint);">Up next</p>
-                @if ($upNext)
-                    <p class="mt-2.5 text-[15px] font-medium leading-snug">{{ $upNext->title }}</p>
-                    @if ($upNext->description)
-                        <p class="mt-1 line-clamp-2 text-sm leading-6" style="color: var(--muted);">{{ $upNext->description }}</p>
-                    @endif
-                    <p class="mt-2.5 text-xs" style="color: var(--faint);">Added {{ $upNext->created_at->format('M j, Y') }}</p>
-                @else
-                    <p class="mt-2.5 text-sm" style="color: var(--muted);">All caught up — nothing pending.</p>
-                @endif
-            </div>
-
-            @if ($tasks->isNotEmpty())
-                @php $latest = $tasks->first(); @endphp
-                <div class="panel p-5">
-                    <p class="text-xs font-medium uppercase tracking-[0.14em]" style="color: var(--faint);">Latest added</p>
-                    <p class="mt-2.5 text-[15px] font-medium leading-snug">{{ $latest->title }}</p>
-                    <p class="mt-1 text-xs" style="color: var(--muted);">{{ $latest->created_at->diffForHumans() }}</p>
-                </div>
-            @endif
-        </aside>
     </div>
 
     <dialog id="edit-task-dialog"
