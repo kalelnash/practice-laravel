@@ -1,9 +1,9 @@
 <x-layout>
     <x-slot:title>Tasks</x-slot>
 
-    <div class="mx-auto max-w-4xl">
+    <div>
             <div class="mb-8">
-                <h1 class="text-4xl font-medium">Tasks</h1>
+                <h1 class="text-4xl font-medium">Today</h1>
             </div>
 
             @if (session('success'))
@@ -24,9 +24,9 @@
                 </div>
             @endif
 
-            <form method="POST" action="{{ route('tasks.store') }}" class="panel mb-8 p-4 sm:p-5">
+            <form method="POST" action="{{ route('tasks.store') }}" class="panel mb-5 p-4 sm:p-5">
                 @csrf
-                <div class="grid gap-3 sm:grid-cols-[1fr_1.2fr_1fr_auto]">
+                <div class="grid gap-3 md:grid-cols-[1fr_1.2fr_1fr_auto]">
                     <div>
                         <label for="new-task-title" class="sr-only">Task title</label>
                         <input id="new-task-title" name="title" type="text" required maxlength="100"
@@ -65,9 +65,48 @@
                             @enderror
                         @endif
                     </div>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" class="btn btn-primary h-[42px] md:self-start">
                         Add
                     </button>
+                </div>
+            </form>
+
+            <form method="GET" action="{{ route('tasks.index') }}" class="panel mb-8 p-4 sm:p-5">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_0.7fr_0.9fr_auto_auto]">
+                    <div>
+                        <label for="task-search" class="sr-only">Search tasks</label>
+                        <input id="task-search"
+                               name="q"
+                               type="search"
+                               value="{{ request('q') }}"
+                               placeholder="Search tasks..."
+                               class="input">
+                    </div>
+
+                    <div>
+                        <label for="task-status-filter" class="sr-only">Filter by status</label>
+                        <select id="task-status-filter" name="status" class="input">
+                            <option value="">All statuses</option>
+                            <option value="pending" @selected(request('status') === 'pending')>Pending</option>
+                            <option value="done" @selected(request('status') === 'done')>Done</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="task-category-filter" class="sr-only">Filter by category</label>
+                        <select id="task-category-filter" name="category" class="input">
+                            <option value="">All categories</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}"
+                                        @selected(request('category') == $category->id)>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary h-[42px]">Filter</button>
+                    <a href="{{ route('tasks.index') }}" class="btn btn-ghost h-[42px]">Reset</a>
                 </div>
             </form>
 
@@ -82,9 +121,26 @@
                 <ul>
                     @forelse ($tasks as $task)
                         <li class="task-row group" style="{{ $task->is_done ? 'opacity: 0.55;' : '' }}">
+                            <form method="POST" action="{{ route('tasks.toggle', ['task' => $task]) }}" class="shrink-0">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="mt-0.5 grid size-5 place-items-center rounded-md border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                                        style="{{ $task->is_done ? 'border-color: var(--success); background: var(--success-soft); color: var(--success);' : 'border-color: var(--border-strong); color: transparent;' }}"
+                                        aria-label="{{ $task->is_done ? 'Mark task as pending' : 'Mark task as done' }}"
+                                        aria-pressed="{{ $task->is_done ? 'true' : 'false' }}"
+                                        title="{{ $task->is_done ? 'Mark as pending' : 'Mark as done' }}">
+                                    <svg class="size-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 6.5l2.5 2.5L10 3" />
+                                    </svg>
+                                </button>
+                            </form>
+
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                                    <h3 class="break-words text-[15px] font-medium leading-snug {{ $task->is_done ? 'line-through' : '' }}" style="{{ $task->is_done ? 'color: var(--faint);' : '' }}">{{ $task->title }}</h3>
+                                    <h3 class="break-words text-[15px] font-medium leading-snug {{ $task->is_done ? 'line-through' : '' }}" style="{{ $task->is_done ? 'color: var(--faint);' : '' }}"><span class="{{ $task->is_done ? 'line-through text-slate-500' : '' }}">
+                                            {{ $task->title }}
+                                        </span></h3>
                                     <span class="badge {{ $task->is_done ? 'badge-done' : 'badge-pending' }}">
                                         {{ $task->is_done ? 'Done' : 'Pending' }}
                                     </span>
@@ -114,13 +170,6 @@
                                         <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path>
                                     </svg>
                                 </button>
-                                <form method="POST" action="{{ route('tasks.toggle', ['task' => $task]) }}" class="inline">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" class="ml-3 text-sm text-emerald-400 hover:text-emerald-300">
-                                        {{ $task->is_done ? 'Undo' : 'Done' }}
-                                    </button>
-                                </form>
                                 <form method="POST" action="{{ route('tasks.destroy', ['task' => $task]) }}"
                                       data-confirmation
                                       data-confirmation-message="Delete “{{ $task->title }}”? This action cannot be undone.">

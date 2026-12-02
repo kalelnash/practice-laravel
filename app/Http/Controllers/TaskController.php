@@ -7,34 +7,46 @@ use App\Models\Task;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use App\Http\Requests\TaskRequest;
 
 class TaskController extends Controller
 {
     // Show tasks, newest first, 5 per page
-    public function index()
+   public function index(Request $request)
     {
-        $categories = Category::orderBy('name')->get();
-        // NEW: all categories, A to Z
+        $query = auth()->user()->tasks()->with('category');
 
-        $tasks = auth()->user()->tasks()
-            ->with('category')
-            ->latest()
-            ->paginate(5);
+        // Search by title
+        if ($request->filled('q')) {
+            $query->where('title', 'like', '%' . $request->q . '%');
+        }
+
+        // Filter by status
+        if ($request->status === 'done') {
+            $query->where('is_done', true);
+        } elseif ($request->status === 'pending') {
+            $query->where('is_done', false);
+        }
+
+        // Filter by category
+        if ($request->filled('category')) {
+            $query->where('category_id', $request->category);
+        }
+
+        $tasks = $query->latest()->paginate(5)->withQueryString();
+
+        $categories = Category::orderBy('name')->get();
 
         return view('tasks.index', [
             'tasks' => $tasks,
-            'categories' => $categories,
+            'categories' => $categories
         ]);
     }
 
     // Save a new task
-    public function store(Request $request)
+    public function store(TaskRequest $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:100',
-            'description' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer|exists:categories,id',
-        ]);
+         $validated = $request->validated();
 
         auth()->user()->tasks()->create($validated);
 
@@ -58,15 +70,11 @@ class TaskController extends Controller
     }
 
     // Save the changes
-    public function update(Request $request, Task $task)
+    public function update(TaskRequest $request, Task $task)
     {
         Gate::authorize('update', $task);
 
-        $validated = $request->validate([
-            'title' => 'required|string|max:100',
-            'description' => 'nullable|string|max:255',
-            'category_id' => 'nullable|integer|exists:categories,id',
-        ]);
+        $validated = $request->validated();
 
         $task->update($validated);
 
