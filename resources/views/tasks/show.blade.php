@@ -11,7 +11,7 @@
 
     <article class="max-w-xl">
         <div class="flex flex-wrap items-center gap-3">
-            <h1 class="text-3xl font-medium tracking-tight">{{ $task->title }}</h1>
+            <h1 class="text-4xl tracking-tight">{{ $task->title }}</h1>
             <span class="badge {{ $task->is_done ? 'badge-done' : 'badge-pending' }}">
                 {{ $task->is_done ? 'Done' : 'Pending' }}
             </span>
@@ -42,7 +42,7 @@
             aria-labelledby="confirmation-heading"
             class="w-[calc(100%-2rem)] max-w-md">
         <div class="p-6">
-            <h2 id="confirmation-heading" class="text-lg font-medium">Delete this task?</h2>
+            <h2 id="confirmation-heading" class="text-xl">Delete this task?</h2>
             <p id="confirmation-message" class="mt-2 text-sm leading-6" style="color: var(--muted);"></p>
         </div>
         <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end" style="border-color: var(--border); background: var(--surface-2);">

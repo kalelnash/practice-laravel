@@ -27,6 +27,7 @@ class TaskControllerTest extends TestCase
 
         $this->assertDatabaseHas('tasks', [
             'title' => 'Study math',
+            'description' => 'Prepare for the test.',
             'category_id' => $category->id,
         ]);
     }

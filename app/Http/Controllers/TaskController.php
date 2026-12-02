@@ -2,23 +2,23 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\TaskRequest;
 use App\Models\Category;
 use App\Models\Task;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use App\Http\Requests\TaskRequest;
 
 class TaskController extends Controller
 {
     // Show tasks, newest first, 5 per page
-   public function index(Request $request)
+    public function index(Request $request)
     {
         $query = auth()->user()->tasks()->with('category');
 
         // Search by title
         if ($request->filled('q')) {
-            $query->where('title', 'like', '%' . $request->q . '%');
+            $query->where('title', 'like', '%'.$request->q.'%');
         }
 
         // Filter by status
@@ -35,18 +35,34 @@ class TaskController extends Controller
 
         $tasks = $query->latest()->paginate(5)->withQueryString();
 
-        $categories = Category::orderBy('name')->get();
+        $categories = Category::withCount([
+            'tasks as tasks_count' => fn ($q) => $q->where('user_id', auth()->id()),
+            'tasks as done_count' => fn ($q) => $q->where('user_id', auth()->id())->where('is_done', true),
+        ])->orderBy('name')->get();
+
+        $userTasks = auth()->user()->tasks();
+
+        $totalTasks = (clone $userTasks)->count();
+        $doneTasks = (clone $userTasks)->where('is_done', true)->count();
+        $pendingTasks = $totalTasks - $doneTasks;
+        $upNext = (clone $userTasks)->where('is_done', false)->oldest()->first();
+        $recentCompleted = (clone $userTasks)->where('is_done', true)->latest()->limit(3)->get();
 
         return view('tasks.index', [
             'tasks' => $tasks,
-            'categories' => $categories
+            'categories' => $categories,
+            'totalTasks' => $totalTasks,
+            'doneTasks' => $doneTasks,
+            'pendingTasks' => $pendingTasks,
+            'upNext' => $upNext,
+            'recentCompleted' => $recentCompleted,
         ]);
     }
 
     // Save a new task
     public function store(TaskRequest $request)
     {
-         $validated = $request->validated();
+        $validated = $request->validated();
 
         auth()->user()->tasks()->create($validated);
 

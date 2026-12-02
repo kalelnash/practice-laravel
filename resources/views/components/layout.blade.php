@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fafaf8">
+    <meta name="theme-color" content="#e4f1f9">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <title>{{ $title ?? 'Daylight' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
     <script>
         (function () {
             var theme = localStorage.getItem('theme');
@@ -20,48 +20,52 @@
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <style>
         :root {
-            --bg: #fafaf8;
+            --bg: #e4f1f9;
             --surface: #ffffff;
-            --surface-2: #efeee9;
-            --border: #ddd9cd;
-            --border-strong: #c9c4b4;
-            --text: #1c1b17;
-            --muted: #737066;
-            --faint: #a6a294;
-            --accent: #b45309;
-            --accent-soft: #f6ecdc;
-            --accent-ink: #ffffff;
-            --accent-ring: rgba(180, 83, 9, 0.18);
-            --danger: #b3402f;
-            --danger-soft: #f8ece9;
-            --success: #3e7d54;
-            --success-soft: #e9f1ea;
-            --warning: #8a6414;
-            --warning-soft: #f5efdd;
-            --shadow: 0 1px 2px rgba(28, 27, 23, 0.05);
+            --surface-2: #e9f5fb;
+            --border: #bfdff0;
+            --border-strong: #8fc6de;
+            --text: #07273a;
+            --muted: #3c5b70;
+            --faint: #647f92;
+            --accent: #0ebcf2;
+            --accent-deep: #0b8fc4;
+            --accent-soft: #d8f2fd;
+            --accent-ink: #04222e;
+            --accent-ring: rgba(14, 188, 242, 0.3);
+            --brand-blue: #75b2e0;
+            --danger: #c93b3b;
+            --danger-soft: #fbeaea;
+            --success: #1f8a45;
+            --success-soft: #e2f5e9;
+            --warning: #8f5c00;
+            --warning-soft: #faf0d9;
+            --shadow: 0 1px 2px rgba(7, 39, 58, 0.05);
             color-scheme: light;
         }
 
         .dark {
-            --bg: #141311;
-            --surface: #201e1a;
-            --surface-2: #2a2823;
-            --border: #37342c;
-            --border-strong: #4a463b;
-            --text: #ecebe6;
-            --muted: #a09d92;
-            --faint: #6e6b61;
-            --accent: #e09a4a;
-            --accent-soft: rgba(224, 154, 74, 0.14);
-            --accent-ink: #1c130a;
-            --accent-ring: rgba(224, 154, 74, 0.28);
-            --danger: #e08a7a;
-            --danger-soft: rgba(224, 138, 122, 0.13);
-            --success: #7cc493;
-            --success-soft: rgba(124, 196, 147, 0.12);
-            --warning: #d9b56a;
-            --warning-soft: rgba(217, 181, 106, 0.12);
-            --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+            --bg: #0a1626;
+            --surface: #101f30;
+            --surface-2: #17293d;
+            --border: #274058;
+            --border-strong: #3a5f7d;
+            --text: #eaf4fb;
+            --muted: #a4bfd2;
+            --faint: #6f8ba0;
+            --accent: #2fd3f7;
+            --accent-deep: #0ebcf2;
+            --accent-soft: rgba(47, 211, 247, 0.14);
+            --accent-ink: #04222e;
+            --accent-ring: rgba(47, 211, 247, 0.3);
+            --brand-blue: #4a9fd0;
+            --danger: #f08a80;
+            --danger-soft: rgba(240, 138, 128, 0.13);
+            --success: #4ecb7a;
+            --success-soft: rgba(78, 203, 122, 0.12);
+            --warning: #e0b96a;
+            --warning-soft: rgba(224, 185, 106, 0.12);
+            --shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
             color-scheme: dark;
         }
 
@@ -69,17 +73,21 @@
             background-color: var(--bg);
             color: var(--text);
             font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-            font-size: 15px;
+            font-size: 16px;
         }
 
         h1, h2, h3, .brand {
-            font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
-            font-weight: 500;
+            font-family: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+            font-weight: 600;
             letter-spacing: -0.01em;
         }
 
         ::selection {
             background: var(--accent-soft);
+        }
+
+        input[type="checkbox"] {
+            accent-color: var(--accent);
         }
 
         .panel {
@@ -100,17 +108,17 @@
         .progress-fill {
             height: 100%;
             border-radius: 9999px;
-            background: var(--accent);
+            background: linear-gradient(90deg, var(--accent), var(--brand-blue));
             transition: width 0.4s ease;
         }
 
         .input {
             width: 100%;
-            border-radius: 10px;
+            border-radius: 12px;
             border: 1px solid var(--border);
-            background: var(--bg);
-            padding: 0.7rem 0.9rem;
-            font-size: 0.875rem;
+            background: var(--surface);
+            padding: 0.8rem 1rem;
+            font-size: 1rem;
             color: var(--text);
             outline: none;
             transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -135,9 +143,9 @@
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
-            border-radius: 10px;
-            padding: 0.65rem 1.1rem;
-            font-size: 0.85rem;
+            border-radius: 12px;
+            padding: 0.75rem 1.2rem;
+            font-size: 0.95rem;
             font-weight: 500;
             line-height: 1;
             transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
@@ -152,12 +160,12 @@
         }
 
         .btn-primary {
-            background: var(--text);
-            color: var(--bg);
+            background: var(--accent);
+            color: var(--accent-ink);
         }
 
         .btn-primary:hover {
-            opacity: 0.85;
+            opacity: 0.9;
         }
 
         .btn-ghost {
@@ -197,10 +205,15 @@
             display: inline-flex;
             align-items: center;
             border-radius: 9999px;
-            padding: 0.15rem 0.6rem;
-            font-size: 0.7rem;
+            padding: 0.2rem 0.65rem;
+            font-size: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.02em;
+        }
+
+        .badge-accent {
+            background: var(--accent-soft);
+            color: var(--accent);
         }
 
         .badge-done {
@@ -219,8 +232,8 @@
             gap: 0.7rem;
             border-radius: 10px;
             border: 1px solid;
-            padding: 0.75rem 0.95rem;
-            font-size: 0.85rem;
+            padding: 0.8rem 1rem;
+            font-size: 0.9rem;
         }
 
         .notice-success {
@@ -239,7 +252,7 @@
             display: flex;
             align-items: flex-start;
             gap: 0.9rem;
-            padding: 1rem 0.6rem;
+            padding: 1.1rem 0.75rem;
             border-bottom: 1px solid var(--border);
             border-radius: 10px;
             transition: background 0.15s ease;
@@ -287,7 +300,9 @@
                 <nav class="flex items-center gap-3 text-sm">
                     @auth
                         <span class="hidden sm:inline" style="color: var(--muted);">Hi, {{ auth()->user()->name }}</span>
-                        <form method="POST" action="{{ route('logout') }}" class="inline">
+                        <form method="POST" action="{{ route('logout') }}" class="inline" data-global-confirm
+                              data-confirm-title="Log out"
+                              data-confirm-message="Are you sure you want to log out?">
                             @csrf
                             <button type="submit" class="btn btn-ghost">Logout</button>
                         </form>
@@ -313,12 +328,25 @@
         {{ $slot }}
     </main>
 
+    <dialog id="global-confirm-dialog"
+            aria-labelledby="global-confirm-heading"
+            class="w-[calc(100%-2rem)] max-w-md">
+        <div class="p-6">
+            <h2 id="global-confirm-heading" class="text-xl">Please confirm</h2>
+            <p id="global-confirm-message" class="mt-2 text-sm leading-6" style="color: var(--muted);"></p>
+        </div>
+        <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end" style="border-color: var(--border); background: var(--surface-2);">
+            <button type="button" data-close-global-confirm class="btn btn-ghost">Cancel</button>
+            <button id="global-confirm-action" type="button" class="btn" style="background: var(--danger); color: #fff;">Confirm</button>
+        </div>
+    </dialog>
+
     <script>
         (function () {
             var meta = document.querySelector('meta[name="theme-color"]');
             var toggle = document.getElementById('theme-toggle');
             var icons = document.querySelectorAll('[data-theme-icon]');
-            var themeColors = { light: '#fafaf8', dark: '#141311' };
+            var themeColors = { light: '#e4f1f9', dark: '#0a1626' };
 
             function applyTheme(theme) {
                 document.documentElement.classList.toggle('dark', theme === 'dark');
@@ -337,6 +365,69 @@
             });
 
             applyTheme(localStorage.getItem('theme') === 'dark' ? 'dark' : 'light');
+        })();
+
+        // Global confirmation dialog for [data-global-confirm] forms (e.g. logout)
+        (function () {
+            var dialog = document.getElementById('global-confirm-dialog');
+            var heading = document.getElementById('global-confirm-heading');
+            var message = document.getElementById('global-confirm-message');
+            var action = document.getElementById('global-confirm-action');
+            var pendingForm = null;
+
+            document.querySelectorAll('form[data-global-confirm]').forEach(function (form) {
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    pendingForm = form;
+                    heading.textContent = form.dataset.confirmTitle || 'Please confirm';
+                    message.textContent = form.dataset.confirmMessage || 'Are you sure?';
+                    action.textContent = form.dataset.confirmTitle === 'Log out' ? 'Log out' : 'Confirm';
+                    dialog.showModal();
+                });
+            });
+
+            document.querySelector('[data-close-global-confirm]').addEventListener('click', function () {
+                dialog.close();
+            });
+
+            action.addEventListener('click', function () {
+                if (pendingForm) {
+                    var form = pendingForm;
+                    pendingForm = null;
+                    dialog.close();
+                    form.submit();
+                }
+            });
+        })();
+
+        // Password visibility toggles
+        (function () {
+            var eyeOpen = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+            var eyeClosed = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.24A9.5 9.5 0 0 1 12 4c6.5 0 10 8 10 8a18.4 18.4 0 0 1-2.16 3.19M6.61 6.61A18.4 18.4 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61"></path><path d="m2 2 20 20"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path></svg>';
+
+            document.querySelectorAll('input[type="password"]').forEach(function (input) {
+                var wrap = document.createElement('div');
+                wrap.className = 'relative';
+                input.parentNode.insertBefore(wrap, input);
+                wrap.appendChild(input);
+                input.style.paddingRight = '2.75rem';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'absolute right-3 top-1/2 -translate-y-1/2 transition hover:opacity-70';
+                btn.style.color = 'var(--faint)';
+                btn.setAttribute('aria-label', 'Show password');
+                btn.innerHTML = eyeOpen;
+
+                btn.addEventListener('click', function () {
+                    var showing = input.type === 'text';
+                    input.type = showing ? 'password' : 'text';
+                    btn.innerHTML = showing ? eyeOpen : eyeClosed;
+                    btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+                });
+
+                wrap.appendChild(btn);
+            });
         })();
     </script>
 </body>

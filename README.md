@@ -42,7 +42,13 @@ A Laravel app where each user manages their own tasks.
 
 ## Screenshots
 
-Add screenshots of:
-- Login page
-- Task list
-- Edit task page
+## Screenshots
+
+### Login Page
+![Login Page](screenshots/login.png)
+
+### Task List
+![Task List](screenshots/tasks.png)
+
+### Edit Task
+![Edit Task](screenshots/edit-task.png)

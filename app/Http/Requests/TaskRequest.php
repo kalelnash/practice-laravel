@@ -12,7 +12,7 @@ class TaskRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user() !== null;
     }
 
     /**
@@ -20,10 +20,11 @@ class TaskRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-  public function rules(): array
+    public function rules(): array
     {
         return [
             'title' => 'required|string|max:100',
+            'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
         ];
     }

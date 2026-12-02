@@ -10,7 +10,7 @@
     </a>
 
     <div class="mt-6">
-        <h1 class="text-3xl font-medium tracking-tight">Edit task</h1>
+        <h1 class="text-4xl tracking-tight">Edit task</h1>
     </div>
 
     <form id="standalone-edit-form" method="POST" action="{{ route('tasks.update', ['task' => $task]) }}" class="panel mt-6 max-w-xl space-y-5 p-6">
@@ -62,7 +62,7 @@
             aria-labelledby="standalone-confirmation-heading"
             class="w-[calc(100%-2rem)] max-w-md">
         <div class="p-6">
-            <h2 id="standalone-confirmation-heading" class="text-lg font-medium">Save these changes?</h2>
+            <h2 id="standalone-confirmation-heading" class="text-xl">Save these changes?</h2>
             <p class="mt-2 text-sm leading-6" style="color: var(--muted);">Your task will be updated with the information above.</p>
         </div>
         <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end" style="border-color: var(--border); background: var(--surface-2);">
