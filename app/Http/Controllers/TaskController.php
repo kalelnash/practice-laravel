@@ -33,7 +33,7 @@ class TaskController extends Controller
             $query->where('category_id', $request->category);
         }
 
-        $tasks = $query->latest()->paginate(5)->withQueryString();
+        $tasks = $query->latest()->paginate(3)->withQueryString();
 
         $categories = Category::withCount([
             'tasks as tasks_count' => fn ($q) => $q->where('user_id', auth()->id()),
@@ -64,6 +64,9 @@ class TaskController extends Controller
     {
         $validated = $request->validated();
 
+        if ($request->hasFile('image')) {
+            $validated['image_path'] = $request->file('image')->store('task-images', 'public');
+        }
         auth()->user()->tasks()->create($validated);
 
         return redirect()->route('tasks.index')->with('success', 'Task added!');

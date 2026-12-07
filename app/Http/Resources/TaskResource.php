@@ -17,10 +17,8 @@ class TaskResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
-            'description' => $this->description,
             'is_done' => (bool) $this->is_done,
-            'category' => $this->category?->name,
-            'created_at' => $this->created_at,
+            'category' => $this->category->name ?? null,
         ];
     }
 }

@@ -88,11 +88,9 @@
             {{-- Main column --}}
             <div class="min-w-0">
                 {{-- New task --}}
-                <form method="POST" action="{{ route('tasks.store') }}" class="panel mb-5 p-4 sm:p-5" data-confirmation
-                      data-confirmation-title="Add task"
-                      data-confirmation-message="Add this task to your list?">
+               <form method="POST" action="{{ route('tasks.store') }}" enctype="multipart/form-data" class="mb-2 flex gap-2">
                     @csrf
-                    <div class="grid gap-3 md:grid-cols-[1fr_1.2fr_1fr_auto]">
+                    <div class="grid gap-3 md:grid-cols-[1fr_1.2fr_1fr_9rem_auto]">
                         <div>
                             <label for="new-task-title" class="sr-only">Task title</label>
                             <input id="new-task-title" name="title" type="text" required maxlength="100"
@@ -127,6 +125,15 @@
                             </select>
                             @if (old('_form') !== 'edit')
                                 @error('category_id')
+                                    <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
+                                @enderror
+                            @endif
+                        </div>
+                        <div class="min-w-0 self-center md:max-w-36">
+                            <label for="new-task-image" class="sr-only">Task image</label>
+                            <input id="new-task-image" type="file" name="image" accept="image/*" class="file-input">
+                            @if (old('_form') !== 'edit')
+                                @error('image')
                                     <p class="mt-1.5 text-xs" style="color: var(--danger);">{{ $message }}</p>
                                 @enderror
                             @endif
@@ -226,6 +233,21 @@
                                         </div>
                                         @if ($task->description)
                                             <p class="mt-1 break-words text-sm leading-6" style="color: var(--muted);">{{ $task->description }}</p>
+                                        @endif
+                                        @if ($task->image_path)
+                                            <button type="button"
+                                                    data-image-preview
+                                                    data-image-src="{{ asset('storage/' . $task->image_path) }}"
+                                                    data-image-alt="Image for {{ $task->title }}"
+                                                    class="mt-3 cursor-zoom-in rounded-lg focus-visible:outline-none focus-visible:ring-2"
+                                                    style="box-shadow: 0 0 0 3px transparent;"
+                                                    aria-label="View image for {{ $task->title }}"
+                                                    title="View image">
+                                                <img src="{{ asset('storage/' . $task->image_path) }}"
+                                                     alt="Image for {{ $task->title }}"
+                                                     class="task-image"
+                                                     loading="lazy">
+                                            </button>
                                         @endif
                                         <p class="mt-1.5 text-xs" style="color: var(--faint);">{{ $task->created_at->format('M j, Y') }}</p>
                                     </div>
@@ -437,6 +459,29 @@
         </div>
     </dialog>
 
+    <dialog id="image-preview-dialog"
+            aria-labelledby="image-preview-heading"
+            class="w-[calc(100%-2rem)] max-w-3xl">
+        <div class="flex items-center justify-between border-b px-5 py-4" style="border-color: var(--border);">
+            <h2 id="image-preview-heading" class="text-lg">Image preview</h2>
+            <button type="button"
+                    data-close-dialog="image-preview-dialog"
+                    class="btn-icon"
+                    aria-label="Close image preview"
+                    title="Close">
+                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6 6 18"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="grid place-items-center p-4" style="background: var(--surface-2);">
+            <img id="image-preview-source"
+                 src=""
+                 alt=""
+                 class="max-h-[70dvh] max-w-full rounded-lg object-contain">
+        </div>
+    </dialog>
+
     <script>
         const editDialog = document.getElementById('edit-task-dialog');
         const editForm = document.getElementById('edit-task-form');
@@ -448,6 +493,17 @@
         const confirmationMessage = document.getElementById('confirmation-message');
         const confirmButton = document.getElementById('confirm-action');
         let pendingForm = null;
+
+        const imagePreviewDialog = document.getElementById('image-preview-dialog');
+        const imagePreviewSource = document.getElementById('image-preview-source');
+
+        document.querySelectorAll('[data-image-preview]').forEach((button) => {
+            button.addEventListener('click', () => {
+                imagePreviewSource.src = button.dataset.imageSrc;
+                imagePreviewSource.alt = button.dataset.imageAlt;
+                imagePreviewDialog.showModal();
+            });
+        });
 
         document.querySelectorAll('[data-edit-task]').forEach((button) => {
             button.addEventListener('click', () => {

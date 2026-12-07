@@ -14,7 +14,7 @@ class TaskController extends Controller
 {
     public function index(Request $request): AnonymousResourceCollection
     {
-        $tasks = $request->user()->tasks()->with('category')->latest()->paginate(5);
+        $tasks = $request->user()->tasks()->with('category')->latest()->paginate(3);
 
         return TaskResource::collection($tasks);
     }

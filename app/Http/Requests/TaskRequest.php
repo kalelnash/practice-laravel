@@ -26,6 +26,7 @@ class TaskRequest extends FormRequest
             'title' => 'required|string|max:100',
             'description' => 'nullable|string|max:255',
             'category_id' => 'nullable|exists:categories,id',
+            'image' => 'nullable|image|max:2048',
         ];
     }
 }

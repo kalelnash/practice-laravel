@@ -1,0 +1,40 @@
+@baseUrl = http://localhost:8000
+@token = 2|epJhjRcsObPlHMY58FVrt6EK3MCtHKTKe230w1jG23fef1dc
+
+### 1. Login: copy the "token" value from the JSON response into @token above
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+Accept: application/json
+
+{"email":"cj@gmail.com","password":"12345678"}
+
+### 2. Read my tasks (needs the token)
+GET {{baseUrl}}/api/tasks
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 3. Who am I? (returns the current token's user)
+GET {{baseUrl}}/api/me
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 4. No token (expect 401)
+GET {{baseUrl}}/api/tasks
+Accept: application/json
+
+### 5. Wrong password (expect 422; send it 6 times fast to see 429)
+POST {{baseUrl}}/api/login
+Content-Type: application/json
+Accept: application/json
+
+{"email":"you@example.com","password":"wrong"}
+
+### 6. Logout (cancels the token)
+POST {{baseUrl}}/api/logout
+Accept: application/json
+Authorization: Bearer {{token}}
+
+### 7. The same token again (expect 401, the key is dead)
+GET {{baseUrl}}/api/tasks
+Accept: application/json
+Authorization: Bearer {{token}}

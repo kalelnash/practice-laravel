@@ -2,7 +2,12 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TaskController;
+use App\Http\Resources\TaskResource;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/my-tasks-json', function () {
+    return TaskResource::collection(auth()->user()->tasks()->with('category')->get());
+})->middleware('auth');
 
 // Send the home page "/" straight to the tasks page
 Route::redirect('/', '/tasks');
@@ -42,3 +47,13 @@ Route::middleware('auth')->group(function () {
 
     Route::patch('/tasks/{task}/toggle', [TaskController::class, 'toggle'])->name('tasks.toggle');
 });
+
+// 1. The simplest API: return an array, and Laravel turns it into JSON
+Route::get('/hello-api', function () {
+    return ['message' => 'Hello from my API', 'time' => now()];
+});
+
+// 2. Your own tasks as JSON (you must be logged in, like the web pages)
+Route::get('/my-tasks-json', function () {
+    return TaskResource::collection(auth()->user()->tasks()->with('category')->get());
+})->middleware('auth');

@@ -1,0 +1,9 @@
+### A: a normal request
+GET http://localhost:8000/hello-api
+
+### B: a page that does not exist
+GET http://localhost:8000/nothing
+
+### C: a page that needs a login
+GET http://localhost:8000/my-tasks-json
+Accept: application/json

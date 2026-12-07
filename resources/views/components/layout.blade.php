@@ -138,6 +138,47 @@
             resize: vertical;
         }
 
+        .file-input {
+            width: 100%;
+            min-width: 0;
+            height: 2.5rem;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .file-input::file-selector-button {
+            height: 100%;
+            margin-right: 0.65rem;
+            border: 0;
+            border-right: 1px solid var(--border);
+            border-radius: 11px 0 0 11px;
+            background: var(--surface-2);
+            padding: 0 0.85rem;
+            color: var(--text);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .file-input:focus-visible {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-ring);
+        }
+
+        .task-image {
+            width: 8.5rem;
+            height: 6rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            object-fit: cover;
+            background: var(--surface-2);
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;

@@ -11,7 +11,7 @@ class Task extends Model
     use HasFactory;
 
     // Only these columns may be filled by create() or update()
-    protected $fillable = ['title', 'description', 'is_done', 'category_id'];
+    protected $fillable = ['title', 'description', 'is_done', 'category_id', 'image_path'];
 
     public function category(): BelongsTo
     {
